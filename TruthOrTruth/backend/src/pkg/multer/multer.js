@@ -13,6 +13,7 @@ export function requireMultipart(req, res, next) {
 
 
 export function uploadFiles(allowed = allowedTypes) {
+
     return multer({
 
         fileFilter: function (req, file, cb) {
@@ -20,7 +21,7 @@ export function uploadFiles(allowed = allowedTypes) {
 
             // validate mimetype & extension
             if (!allowed[ext] && allowed[ext] !== file.mimetype) {
-                fs.unlinkSync(file.path)
+                
                 return cb(new AppError('mismatched header or invalid file extension', 400), false)
             }
 

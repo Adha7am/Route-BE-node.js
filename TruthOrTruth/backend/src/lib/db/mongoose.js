@@ -1,5 +1,6 @@
 import mongoose from 'mongoose' 
 import { env } from '../config/env.js'
+import { logger } from '../../pkg/logger/logger.js';
 
 
 try {
