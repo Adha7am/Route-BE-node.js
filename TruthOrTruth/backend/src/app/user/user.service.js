@@ -8,8 +8,11 @@ export async function getAllUsers() {
 export async function updateProfilePic(id, path) {
 
     const user = await userRepo.findUserById(id)
-    //use promisified unlink()
-    await fs.promises.unlink(path).catch(err => logger.error('file deletion error',err));
+    
+    if (user?.pfp) {
+        // Safe to fire-and-forget as long as .catch() is attached
+        fs.promises.unlink(user.pfp).catch(err => logger.error('file deletion error', err));
+    }
 
     return userRepo.updateUserById(id, { pfp: path })
 }
