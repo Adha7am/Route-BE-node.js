@@ -7,15 +7,14 @@ import * as fs from 'node:fs'
 
 
 export function requireMultipart(req, res, next) {
-    if (!req.is('multipart/form-data')) next(new AppError('body must be multipart/form-data', 400))
-    next()
+    if (!req.is('multipart/form-data')) return next(new AppError('body must be multipart/form-data', 400))
+    return next()
 }
 
 
 export function uploadFiles(allowed = allowedTypes) {
 
     return multer({
-
         fileFilter: function (req, file, cb) {
             const ext = path.extname(file.originalname.toLowerCase())
 
@@ -30,6 +29,7 @@ export function uploadFiles(allowed = allowedTypes) {
         },
         //to reject files more than 5MB 
         limits: {fileSize : 5 * (1024 ** 2)},
+
         storage: diskStorage({
             filename: function (req, file, cb) {
                 return cb(null, `${crypto.randomUUID()}_${file.originalname}`)
