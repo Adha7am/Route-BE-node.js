@@ -10,7 +10,7 @@ export const allowedTypes = {
     '.webp': 'image/webp'
 };
 
-export const fileValidation = (allowed = { '.gif': 'image/gif'}) => {
+export const fileValidation = (allowed = { '.gif': 'image/gif' }) => {
     return async (req, res, next) => {
         //no need to make a buffer and send it to fileTypeFromBuffer()
         //just send the path to fileTypeFromFile()
@@ -18,7 +18,7 @@ export const fileValidation = (allowed = { '.gif': 'image/gif'}) => {
 
         if (!type || !Object.values(allowed).includes(type.mime)) {
             //remove rejected file from /uploads
-            fs.unlinkSync(req.file.path)
+            await fs.promises.unlink(req.file.path).catch(err => logger.error('file deletion error', err));
             return next(new AppError('invalid file type', 400))
         }
         next()
