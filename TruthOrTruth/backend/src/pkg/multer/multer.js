@@ -28,7 +28,8 @@ export function uploadFiles(allowed = allowedTypes) {
             return cb(null, true)
 
         },
-
+        //to reject files more than 5MB 
+        limits: {fileSize : 5 * (1024 ** 2)},
         storage: diskStorage({
             filename: function (req, file, cb) {
                 return cb(null, `${crypto.randomUUID()}_${file.originalname}`)

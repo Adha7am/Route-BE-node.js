@@ -1,5 +1,4 @@
 
-import './lib/db/mongoose.js'
 import express from 'express';
 import cors from 'cors'
 import { globalErrorHandler } from './lib/error/global-error-handler.js';

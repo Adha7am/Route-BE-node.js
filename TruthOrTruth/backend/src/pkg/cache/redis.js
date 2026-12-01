@@ -14,9 +14,13 @@ export class RedisCacheProvider{
         })
 
         this.client.on('error', (error) => console.log(`redis server error :  ${error}`))
-        this.client.connect().catch((error) => console.log(`failed to connect to Redis : ${error}`))
+    }
+    
+    async connect(){
+        return this.client.connect().catch((error) => console.log(`failed to connect to Redis : ${error}`))
     }
 
+    
     async set(key, value, ttl){
         return this.client.set(key, value, 'EX', ttl)
     }
