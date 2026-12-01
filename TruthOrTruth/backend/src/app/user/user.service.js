@@ -1,3 +1,4 @@
+import { logger } from '../../pkg/logger/logger.js';
 import * as userRepo from './user.repo.js'
 import * as fs from 'node:fs'
 

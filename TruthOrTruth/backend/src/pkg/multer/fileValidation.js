@@ -1,6 +1,7 @@
 import * as fs from 'node:fs'
 import { fileTypeFromFile } from 'file-type'
 import { AppError } from '../../lib/error/AppError.js';
+import { logger } from '../logger/logger.js';
 
 export const allowedTypes = {
     '.png': 'image/png',
@@ -10,7 +11,7 @@ export const allowedTypes = {
     '.webp': 'image/webp'
 };
 
-export const fileValidation = (allowed = { '.gif': 'image/gif' }) => {
+export const fileValidation = (allowed = allowedTypes) => {
     return async (req, res, next) => {
         //no need to make a buffer and send it to fileTypeFromBuffer()
         //just send the path to fileTypeFromFile()
