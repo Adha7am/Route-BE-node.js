@@ -12,7 +12,8 @@ export const allowedTypes = {
 
 export const fileValidation = (allowed = { '.gif': 'image/gif'}) => {
     return async (req, res, next) => {
-
+        //no need to make a buffer and send it to fileTypeFromBuffer()
+        //just send the path to fileTypeFromFile()
         const type = await fileTypeFromFile(req.file.path)
 
         if (!type || !Object.values(allowed).includes(type.mime)) {
