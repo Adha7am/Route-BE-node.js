@@ -15,6 +15,8 @@ export function createApp() {
     //cors policy
     app.use(cors({ origin: env.corsOrigin, credentials: true }))
 
+    app.use('/uploads', express.static('./uploads'))
+
     //parsing every response body
     app.use(express.json())
 
