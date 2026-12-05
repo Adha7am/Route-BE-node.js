@@ -32,4 +32,16 @@ export class RedisCacheProvider{
     async del(key){
         return this.client.del(key)
     }
+
+    async incr(key){
+        return this.client.incr(key)
+    }
+
+    async decr(key){
+        return this.client.decr(key)
+    }
+
+    async expire(key, ttl){
+        return this.client.expire(key, ttl)
+    }
 }

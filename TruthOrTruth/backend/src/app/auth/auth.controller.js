@@ -1,3 +1,4 @@
+import { cacheProvider } from '../../lib/cache/init.js';
 import isProduction from '../../lib/utils/NODE_ENV.js';
 import { logger } from '../../pkg/logger/logger.js'
 import { toMs } from "../../pkg/utils/time.js";
@@ -52,6 +53,10 @@ export async function login(req, res, next) {
     const { email, password } = data
 
     const token = await authService.login(email, password)
+
+    //delete cached rate limiter
+    await cacheProvider.del(req.rateLimit.key)
+
     res.cookie('access-token', token, {
         httpOnly: true,
         maxAge: toMs.hours(1),

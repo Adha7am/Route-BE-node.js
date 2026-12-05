@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { logger } from '../../pkg/logger/logger.js';
 
 const schema = z.object({
-    CORS_ORIGIN : z.string().trim(),
+    CORS_ORIGIN : z.string().trim().optional(),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
 
     REDIS_HOST: z.string().trim(),

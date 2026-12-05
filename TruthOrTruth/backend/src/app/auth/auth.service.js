@@ -8,6 +8,7 @@ import { verifyGoogleToken } from '../../lib/utils/googleAuth.js'
 import { generateOtp } from '../../pkg/utils/crypto.js'
 import { logger } from '../../pkg/logger/logger.js'
 import { AppError } from '../../lib/error/AppError.js'
+import { cacheProvider } from '../../lib/cache/init.js'
 
 export function checkHealth() {
     const dbConnected = authRepo.checkHealth()
