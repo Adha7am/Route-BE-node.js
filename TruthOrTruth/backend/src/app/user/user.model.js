@@ -45,7 +45,7 @@ const userSchema = new Schema({
 
 //remove the password field whenever the user document is parsed
 userSchema.set('toJSON', {
-    transform: (doc, ret) => {
+    transform: (_doc, ret) => {
         delete ret.password
         return ret
     }

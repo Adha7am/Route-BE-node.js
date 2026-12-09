@@ -4,11 +4,12 @@ import { cacheProvider } from "./init.js";
 export function withCache(ttl = 3600) {
     return async (req, res, next) => {
 
-        //to only cache get requests
-        if (req.method !== 'GET') return next();
-        let key = `${req.method} : ${req.originalUrl}`;
+        //to only cache GET or DELTE requests
+        if (req.method !== 'GET' && req.method !== 'DELETE') return next();
+
         //check for cached
-          const cached = await cacheProvider.get(key).catch((err) => logger.error("cache read failed", err))
+        let key = `${req.method} : ${req.originalUrl}`;
+        const cached = await cacheProvider.get(key).catch((err) => logger.error("cache read failed", err))
 
         // if yes return cached response
         if (cached) {

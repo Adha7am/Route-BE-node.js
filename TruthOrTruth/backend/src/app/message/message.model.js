@@ -1,28 +1,44 @@
 import { Schema, model } from "mongoose";
 
 const messageSchema = new Schema({
-    content : {
-        type : String,
-        required : true,
-        trim : true,
-        minlength : 1,
-        maxlength : 200
+    content: {
+        type: String,
+        required: true,
+        trim: true,
+        minlength: 1,
+        maxlength: 200
     },
-    receiver : {
-        type : Schema.Types.ObjectId,
-        required : true,
-        ref : 'User'
+    receiver: {
+        type: Schema.Types.ObjectId,
+        required: true,
+        ref: 'User'
     },
-    sender : {
-        type : Schema.Types.ObjectId,
-        ref : 'User'
+    isAnon: {
+        type: Boolean,
+        required: true,
+        default: false
     },
-    isDeleted : {
-        type : Boolean,
-        default : false
+    sender: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false
     }
 }, {
-    timestamps : true
+    timestamps: true
 })
+
+//to remove the sender identity from response when its anonymous
+// this works with .lean() which returns plain JavaScript objects instead of Mongoose documents.
+messageSchema.post(['find', 'findOne'], function (docs) {
+  const list = Array.isArray(docs) ? docs : docs ? [docs] : [];
+  for (const doc of list) {
+    if (doc?.isAnon) {
+      doc.sender = undefined;
+    }
+  }
+});
 
 export const Message = model('Message', messageSchema)
