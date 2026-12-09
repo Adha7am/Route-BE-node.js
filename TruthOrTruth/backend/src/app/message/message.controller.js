@@ -1,6 +1,6 @@
 import { logger } from '../../pkg/logger/logger.js'
 import { validateBody } from '../../pkg/validation/validation.js'
-import { sendMessageDTO } from './message.dto.js'
+import { deleteMessageDTO, sendMessageDTO } from './message.dto.js'
 import * as messageService from './message.service.js'
 
 export async function sendMessage(req, res, next) {
@@ -32,11 +32,24 @@ export async function getMessagesByReceiver(req, res, next) {
 
 export async function hardDeleteMessage(req, res, next) {
 
-    const {messageId : msgId} = req.body
+    const {messageId : msgId} = validateBody(deleteMessageDTO, req.body)
 
     const deleted = await messageService.hardDeleteMessage(msgId, req.user.id)
 
     res.status(200).json({
+        success : true,
+        data : deleted
+    })
+}
+
+export async function softDeleteMessage(req, res, next) {
+
+    const {messageId : msgId} = validateBody(deleteMessageDTO, req.body)
+
+    const deleted = await messageService.softDeleteMessage(msgId, req.user.id)
+
+    res.status(200).json({
+        message : 'message soft-deleted successfully',
         success : true,
         data : deleted
     })

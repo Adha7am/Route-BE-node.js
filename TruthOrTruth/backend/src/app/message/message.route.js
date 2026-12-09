@@ -17,5 +17,7 @@ messageRouter.get('/', asyncHandler(authGuard), asyncHandler(messageController.g
 
 messageRouter.delete('/', asyncHandler(authGuard), asyncHandler(messageController.hardDeleteMessage))
 
+messageRouter.patch('/soft', asyncHandler(authGuard), asyncHandler(messageController.softDeleteMessage))
+
 
 export default messageRouter

@@ -7,4 +7,8 @@ export const sendMessageDTO = z.object({
     isAnon: z.stringbool()
 })
 
+export const deleteMessageDTO = z.object({
+    messageId : z.string().trim().refine((value) => Types.ObjectId.isValid(value), 'invalid messageId')
+})
+
 

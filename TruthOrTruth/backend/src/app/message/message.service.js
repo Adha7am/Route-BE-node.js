@@ -21,3 +21,9 @@ export async function hardDeleteMessage(msgId, receiver){
     if(result.deletedCount === 0) throw new AppError('Message Not Found', 404)
     return result
 }
+
+export async function softDeleteMessage(msgId, receiver){
+    const result = await messageRepo.softDeleteMessage(msgId, receiver)
+    if(!result) throw new AppError('Message Not Found', 404)
+    return result
+}

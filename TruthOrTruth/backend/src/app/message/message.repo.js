@@ -11,9 +11,17 @@ export async function sendMessage(content, receiver, sender, isAnon) {
 }
 
 export async function getMessagesByReceiver(receiver) {
-    return Message.find({receiver})
+    return Message.find({receiver, isDeleted : false})
 }
 
 export async function hardDeleteMessage(msgId, receiver){
     return Message.deleteOne({_id:msgId, receiver})
+}
+
+export async function softDeleteMessage(msgId, receiver){
+    return Message.findOneAndUpdate(
+        { _id: msgId, receiver, isDeleted: false },
+        { isDeleted: true },
+        { returnDocument: 'after' }
+    )
 }
