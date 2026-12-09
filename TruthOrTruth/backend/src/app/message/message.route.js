@@ -15,7 +15,7 @@ messageRouter.post('/', sendMessageLimiter, asyncHandler(authGuard), asyncHandle
 
 messageRouter.get('/', asyncHandler(authGuard), asyncHandler(messageController.getMessagesByReceiver))
 
-messageRouter.delete('/', asyncHandler(authGuard), withCache(), asyncHandler(messageController.hardDeleteMessage))
+messageRouter.delete('/', asyncHandler(authGuard), asyncHandler(messageController.hardDeleteMessage))
 
 
 export default messageRouter

@@ -4,8 +4,8 @@ import { cacheProvider } from "./init.js";
 export function withCache(ttl = 3600) {
     return async (req, res, next) => {
 
-        //to only cache GET or DELTE requests
-        if (req.method !== 'GET' && req.method !== 'DELETE') return next();
+        //to only cache GET requests
+        if (req.method !== 'GET') return next();
 
         //check for cached
         let key = `${req.method} : ${req.originalUrl}`;
