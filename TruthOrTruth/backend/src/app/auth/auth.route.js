@@ -18,13 +18,13 @@ authRouter.get('/health', authController.checkHealth)
 
 authRouter.post('/register', registerLimiter, asyncHandler(authController.register))
 
-authRouter.patch('/verify-user', verifyUserLimiter, asyncHandler(authController.verifyUser))
+authRouter.patch('/verify', verifyUserLimiter, asyncHandler(authController.verifyUser))
 
 authRouter.post('/login', loginLimiter, asyncHandler(authController.login))
 
 authRouter.post('/login/google', googleLoginLimiter, asyncHandler(authController.loginWithGoogle));
 
-authRouter.post('/send-otp', otpLimiter, asyncHandler(authController.sendOtp))
+authRouter.post('/otp', otpLimiter, asyncHandler(authController.sendOtp))
 
 authRouter.patch('/reset-password', resetPasswordLimiter, asyncHandler(authController.resetPassword))
 

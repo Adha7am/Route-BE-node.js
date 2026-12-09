@@ -9,9 +9,9 @@ import { getAllUsersLimiter, updatePfpLimiter } from './user.limiter.js'
 
 const userRouter = new Router()
 
-userRouter.get('/get-all-users', getAllUsersLimiter, withCache(), userController.getAllUsers)
+userRouter.get('/all', getAllUsersLimiter, withCache(), userController.getAllUsers)
 
-userRouter.patch('/update-pfp',
+userRouter.patch('/pfp',
     asyncHandler(authGuard),
     updatePfpLimiter,
     requireMultipart,
