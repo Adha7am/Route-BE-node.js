@@ -2,12 +2,13 @@
 import { Message } from './message.model.js'
 
 export async function sendMessage(content, receiver, sender, isAnon) {
-    return Message.create({
+    const message = await Message.create({
         content,
         receiver,
         sender,
         isAnon
     })
+    return Message.findById(message._id).populate('sender receiver', 'email')
 }
 
 export async function getMessagesByReceiver(receiver) {
@@ -42,4 +43,14 @@ export async function revealMessageSender({ messageId }) {
         { $set: { isAnon: false } },
         { new: true }
     );
+}
+
+export async function findMessageById({ messageId, receiver, sender, isDeleted = false }) {
+    const filter = {
+        _id: messageId,
+        isDeleted,
+        ...(receiver !== undefined && { receiver }),
+        ...(sender !== undefined && { sender }),
+    }
+    return Message.findOne(filter)
 }

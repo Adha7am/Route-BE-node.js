@@ -1,13 +1,11 @@
 import * as requestRepo from './request.repo.js'
-import { Message } from '../message/message.model.js'
 import { logger } from '../../pkg/logger/logger.js'
 import { AppError } from '../../lib/error/AppError.js'
-import { revealMessageSender, setRequestedMessage } from '../message/message.repo.js'
+import { findMessageById, revealMessageSender, setRequestedMessage } from '../message/message.repo.js'
 
 export async function createRequest({ from, messageId }) {
-
     //get message
-    const message = await Message.findOne({ receiver: from, _id: messageId })
+    const message = await findMessageById({ receiver: from, messageId })
     logger.info("message : ", message)
 
     //check if message exists
@@ -24,24 +22,25 @@ export async function createRequest({ from, messageId }) {
 }
 
 export async function updateRequestStatus({ requestId, to, status }) {
-
-
     //check request existence
-    const request = await requestRepo.findRequestById(requestId)
-    if (!request) throw new AppError('Request does not exist', 404)
+    const request = await requestRepo.findRequestById({ requestId, to })
+    if (!request) throw new AppError('Request not found', 404)
 
     //customize an error for each
     if (request.status === 'rejected') throw new AppError('request aleready rejected', 404)
     if (request.status === 'accepted') throw new AppError('request aleready accepted', 404)
 
     //updateRequest
-    const updatedRequest  = await requestRepo.updateRequestStatus({ requestId, to, status })
-    logger.info('request',updatedRequest)
-
+    const updatedRequest = await requestRepo.updateRequestStatus({ requestId, to, status })
+    logger.info('request', updatedRequest)
+    
     //only change isAnon to false if reuest is accepted
     if (status == 'accepted') return revealMessageSender({ messageId: updatedRequest.messageId })
 
     return updatedRequest
+}
 
-
+export async function getRequests(userId, type) {
+    const filter = type === 'in' ? { to: userId } : { from: userId };
+    return requestRepo.getRequests(filter)
 }

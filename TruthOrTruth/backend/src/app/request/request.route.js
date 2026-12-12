@@ -8,5 +8,6 @@ const requestRouter = new Router()
 requestRouter.post('/', authGuard, asyncHandler(requestController.createRequest))
 requestRouter.patch('/', authGuard, asyncHandler(requestController.updateRequestStatus))
 
+requestRouter.get('/', authGuard, asyncHandler(requestController.getRequests))
 
 export default requestRouter

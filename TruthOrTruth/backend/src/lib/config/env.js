@@ -2,7 +2,6 @@
 // automatically executes dotenv's configuration when the module is loaded.
 import 'dotenv/config';
 import { z } from 'zod'
-import { logger } from '../../pkg/logger/logger.js';
 
 const schema = z.object({
     CORS_ORIGIN : z.string().trim().optional(),
