@@ -11,14 +11,14 @@ export async function sendMessage(content, receiver, sender, isAnon) {
 }
 
 export async function getMessagesByReceiver(receiver) {
-    return Message.find({receiver, isDeleted : false})
+    return Message.find({ receiver, isDeleted: false })
 }
 
-export async function hardDeleteMessage(msgId, receiver){
-    return Message.deleteOne({_id:msgId, receiver})
+export async function hardDeleteMessage(msgId, receiver) {
+    return Message.deleteOne({ _id: msgId, receiver })
 }
 
-export async function softDeleteMessage(msgId, receiver){
+export async function softDeleteMessage(msgId, receiver) {
     return Message.findOneAndUpdate(
         { _id: msgId, receiver, isDeleted: false },
         { isDeleted: true },
@@ -26,10 +26,20 @@ export async function softDeleteMessage(msgId, receiver){
     )
 }
 
-export async function setRequestedMessage({messageId }){
+export async function setRequestedMessage({ messageId }) {
     return Message.findOneAndUpdate(
         { _id: messageId, isDeleted: false },
-        { isRequested : true },
+        { isRequested: true },
         { returnDocument: 'after' }
     )
+}
+
+
+//using $set is better and safer, should refactor my code to do that
+export async function revealMessageSender({ messageId }) {
+   return Message.findOneAndUpdate(
+        { _id: messageId, isAnon: true },
+        { $set: { isAnon: false } },
+        { new: true }
+    );
 }

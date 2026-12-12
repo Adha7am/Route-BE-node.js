@@ -6,5 +6,7 @@ import * as requestController from './request.controller.js'
 const requestRouter = new Router()
 
 requestRouter.post('/', authGuard, asyncHandler(requestController.createRequest))
+requestRouter.patch('/', authGuard, asyncHandler(requestController.updateRequestStatus))
+
 
 export default requestRouter
