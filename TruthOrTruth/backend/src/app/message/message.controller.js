@@ -6,7 +6,7 @@ import * as messageService from './message.service.js'
 export async function sendMessage(req, res, next) {
 
     const data = validateBody(sendMessageDTO, req.body)
-    const {content, receiver, isAnon} = data
+    const { content, receiver, isAnon } = data
 
     //getting user-id from token via authGuard when req is coming from /public
     const sender = req.user?.id;
@@ -14,9 +14,9 @@ export async function sendMessage(req, res, next) {
     const message = await messageService.sendMessage(content, receiver, sender, isAnon)
 
     res.status(201).json({
-        message : 'message sent successfully',
-        success:true,
-        data : message
+        message: 'message sent successfully',
+        success: true,
+        data: message
     })
 }
 
@@ -25,32 +25,32 @@ export async function getMessagesByReceiver(req, res, next) {
     const messages = await messageService.getMessagesByReceiver(req.user.id)
 
     res.status(200).json({
-        success : true,
-        data : messages
+        success: true,
+        data: messages
     })
 }
 
 export async function hardDeleteMessage(req, res, next) {
 
-    const {messageId : msgId} = validateBody(deleteMessageDTO, req.body)
+    const { messageId: msgId } = validateBody(deleteMessageDTO, req.body)
 
     const deleted = await messageService.hardDeleteMessage(msgId, req.user.id)
 
     res.status(200).json({
-        success : true,
-        data : deleted
+        success: true,
+        data: deleted
     })
 }
 
 export async function softDeleteMessage(req, res, next) {
 
-    const {messageId : msgId} = validateBody(deleteMessageDTO, req.body)
+    const { messageId: msgId } = validateBody(deleteMessageDTO, req.body)
 
     const deleted = await messageService.softDeleteMessage(msgId, req.user.id)
 
     res.status(200).json({
-        message : 'message soft-deleted successfully',
-        success : true,
-        data : deleted
+        message: 'message soft-deleted successfully',
+        success: true,
+        data: deleted
     })
 }

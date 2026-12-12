@@ -38,7 +38,7 @@ const userSchema = new Schema({
         enum: ['male', 'female', 'unknown'],
         default: 'unknown'
     },
-    pfp: String
+    pfpPath: String
 }, {
     timestamps: true
 });

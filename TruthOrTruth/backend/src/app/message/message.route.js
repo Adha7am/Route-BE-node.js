@@ -4,12 +4,8 @@ import * as messageController from './message.controller.js'
 
 import { Router } from 'express'
 import { sendMessageLimiter } from './message.limiter.js'
-import { withCache } from '../../lib/cache/withCache.js'
 
 const messageRouter = new Router()
-
-//anon messages dont need auth gaurd
-// messageRouter.post('/', sendAnonMessageLimiter,asyncHandler(authGuard), asyncHandler(messageController.sendMessage))
 
 messageRouter.post('/', sendMessageLimiter, asyncHandler(authGuard), asyncHandler(messageController.sendMessage))
 

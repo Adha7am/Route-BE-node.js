@@ -25,7 +25,8 @@ const messageSchema = new Schema({
     isDeleted: {
         type: Boolean,
         default: false
-    }
+    },
+    isRequested : Boolean
 }, {
     timestamps: true
 })

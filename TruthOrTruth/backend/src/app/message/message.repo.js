@@ -25,3 +25,11 @@ export async function softDeleteMessage(msgId, receiver){
         { returnDocument: 'after' }
     )
 }
+
+export async function setRequestedMessage({messageId }){
+    return Message.findOneAndUpdate(
+        { _id: messageId, isDeleted: false },
+        { isRequested : true },
+        { returnDocument: 'after' }
+    )
+}
