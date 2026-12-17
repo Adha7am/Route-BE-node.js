@@ -1,5 +1,4 @@
 import { generateLimiter } from '../../lib/utils/rate-limiter.js'
-import { toMs } from '../../pkg/utils/time.js'
 
 export const registerLimiter = generateLimiter({
     ttl: 24 * 60,
@@ -28,4 +27,8 @@ export const otpLimiter = generateLimiter({
 export const resetPasswordLimiter = generateLimiter({
     ttl: 24 * 60,
     limit: 5,
+})
+
+export const refreshLimiter = generateLimiter({
+    limit: 30,
 })

@@ -8,9 +8,9 @@ export async function createRequest({ from, to, messageId }) {
 
 }
 
-// filter by requestId: AND to: to prevent non authorized user access
+// filter by requestId, to, and pending status to prevent unauthorized access and race conditions
 export async function updateRequestStatus({ requestId, to, status }) {
-    return Request.findOneAndUpdate({ _id: requestId, to }, { status }, { returnDocument: "after" })
+    return Request.findOneAndUpdate({ _id: requestId, to, status: 'pending' }, { status }, { returnDocument: "after" })
 }
 
 export async function findRequestById({ requestId, from, to, messageId, status }) {

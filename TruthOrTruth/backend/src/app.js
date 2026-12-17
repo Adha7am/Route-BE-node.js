@@ -6,6 +6,7 @@ import { router } from './route.js';
 import { correlationId } from './lib/correlationID/correlationId.js';
 import { env } from './lib/config/env.js';
 import helmet from 'helmet'
+import cookieParser from 'cookie-parser'
 import { generateLimiter } from './lib/utils/rate-limiter.js';
 
 
@@ -25,6 +26,7 @@ export function createApp() {
 
     //parsing every response body
     app.use(express.json())
+    app.use(cookieParser())
 
     //Attach a correlationId
     app.use(correlationId)

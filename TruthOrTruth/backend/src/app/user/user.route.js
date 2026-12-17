@@ -5,11 +5,11 @@ import { withCache } from '../../lib/cache/withCache.js'
 import { requireMultipart, uploadFiles } from '../../pkg/multer/multer.js'
 import authGuard from '../auth/auth.guard.js'
 import { fileValidation } from '../../pkg/multer/fileValidation.js'
-import { getAllUsersLimiter, updatePfpLimiter } from './user.limiter.js'
+import { updatePfpLimiter } from './user.limiter.js'
 
 const userRouter = new Router()
 
-userRouter.get('/all', getAllUsersLimiter, withCache(), userController.getAllUsers)
+userRouter.get('/all', asyncHandler(authGuard), withCache(), asyncHandler(userController.getAllUsers))
 
 userRouter.patch('/pfp',
     asyncHandler(authGuard),

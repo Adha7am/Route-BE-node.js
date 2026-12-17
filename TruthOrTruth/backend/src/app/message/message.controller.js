@@ -1,6 +1,6 @@
 import { logger } from '../../pkg/logger/logger.js'
 import { validateBody } from '../../pkg/validation/validation.js'
-import { deleteMessageDTO, sendMessageDTO } from './message.dto.js'
+import { deleteMessageDTO, getMessagesQueryDTO, sendMessageDTO } from './message.dto.js'
 import * as messageService from './message.service.js'
 
 export async function sendMessage(req, res, next) {
@@ -22,7 +22,8 @@ export async function sendMessage(req, res, next) {
 
 export async function getMessagesByReceiver(req, res, next) {
     //no need to check user existence here since we already checked at authGuard
-    const messages = await messageService.getMessagesByReceiver(req.user.id)
+    const pagination = validateBody(getMessagesQueryDTO, req.query)
+    const messages = await messageService.getMessagesByReceiver(req.user.id, pagination)
 
     res.status(200).json({
         success: true,
@@ -32,9 +33,9 @@ export async function getMessagesByReceiver(req, res, next) {
 
 export async function hardDeleteMessage(req, res, next) {
 
-    const { messageId: msgId } = validateBody(deleteMessageDTO, req.body)
+    const { messageId} = validateBody(deleteMessageDTO, req.params)
 
-    const deleted = await messageService.hardDeleteMessage(msgId, req.user.id)
+    const deleted = await messageService.hardDeleteMessage(messageId, req.user.id)
 
     res.status(200).json({
         success: true,
@@ -44,9 +45,9 @@ export async function hardDeleteMessage(req, res, next) {
 
 export async function softDeleteMessage(req, res, next) {
 
-    const { messageId: msgId } = validateBody(deleteMessageDTO, req.body)
+    const { messageId } = validateBody(deleteMessageDTO, req.params)
 
-    const deleted = await messageService.softDeleteMessage(msgId, req.user.id)
+    const deleted = await messageService.softDeleteMessage(messageId, req.user.id)
 
     res.status(200).json({
         message: 'message soft-deleted successfully',

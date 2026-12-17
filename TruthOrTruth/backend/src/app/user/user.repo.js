@@ -12,8 +12,9 @@ export async function updateUserByEmail(email, data) {
     return User.findOneAndUpdate({ email, isDeleted: false }, data, { returnDocument: 'after' })
 }
 
-export async function getAllUsers(){
-    return User.find({isDeleted: false})
+export async function getAllUsers({ page = 1, limit = 20 } = {}){
+    const skip = (page - 1) * limit
+    return User.find({ isDeleted: false }).select('name').skip(skip).limit(limit)
 }
 
 export async function findUserById(id){

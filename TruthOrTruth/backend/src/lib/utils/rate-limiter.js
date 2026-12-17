@@ -19,7 +19,7 @@ export const generateLimiter = ({
         limit,
         keyGenerator: function (req) {
             const ip = ipKeyGenerator(req.ip, 52)
-            return `${ip}::${req.path}`
+            return `${ip}::${req.method}::${req.baseUrl}${req.path}`
         },
         handler: function (req, res) {
             throw new AppError('too many requests, try again later', 429)

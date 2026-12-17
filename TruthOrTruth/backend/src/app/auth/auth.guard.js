@@ -1,15 +1,16 @@
 import { env } from '../../lib/config/env.js';
 import { AppError } from '../../lib/error/AppError.js';
-import { logger } from '../../pkg/logger/logger.js';
-import { getUserOrThrow } from '../user/user.helper.js';
 import jwt from 'jsonwebtoken'
 
 async function authGuard(req, res, next) {
 
-    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-    //to validate token existence and that it is of scheme "bearer"
-    if (scheme !== 'Bearer' || !token) {
-        throw new AppError('missing or malformed auth header', 401);
+    const token = req.headers.authorization
+    ? req.headers.authorization.split(' ')[1]
+    : req.cookies?.['access-token'];
+
+    //to validate token existence from cookie or "Bearer" header
+    if (!token) {
+        throw new AppError('missing or malformed auth token', 401);
     }
 
     let payload;

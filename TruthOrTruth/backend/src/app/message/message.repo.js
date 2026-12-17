@@ -11,12 +11,13 @@ export async function sendMessage(content, receiver, sender, isAnon) {
     return Message.findById(message._id).populate('sender receiver', 'email')
 }
 
-export async function getMessagesByReceiver(receiver) {
-    return Message.find({ receiver, isDeleted: false })
+export async function getMessagesByReceiver(receiver, { page = 1, limit = 20 } = {}) {
+    const skip = (page - 1) * limit
+    return Message.find({ receiver, isDeleted: false }).skip(skip).limit(limit)
 }
 
-export async function hardDeleteMessage(msgId, receiver) {
-    return Message.deleteOne({ _id: msgId, receiver })
+export async function hardDeleteMessage(messageId, receiver) {
+    return Message.deleteOne({ _id: messageId, receiver })
 }
 
 export async function softDeleteMessage(msgId, receiver) {
@@ -41,7 +42,7 @@ export async function revealMessageSender({ messageId }) {
    return Message.findOneAndUpdate(
         { _id: messageId, isAnon: true },
         { $set: { isAnon: false } },
-        { new: true }
+        { returnDocument: 'after' } 
     );
 }
 

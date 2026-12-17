@@ -10,20 +10,20 @@ export async function sendMessage(content, receiver, sender, isAnon) {
     return messageRepo.sendMessage(content, receiver, sender, isAnon)
 }
 
-export async function getMessagesByReceiver(receiver) {
-    return messageRepo.getMessagesByReceiver(receiver)
+export async function getMessagesByReceiver(receiver, pagination) {
+    return messageRepo.getMessagesByReceiver(receiver, pagination)
 }
 
 
 
-export async function hardDeleteMessage(msgId, receiver){
-    const result = await messageRepo.hardDeleteMessage(msgId, receiver)
+export async function hardDeleteMessage(messageId, receiver){
+    const result = await messageRepo.hardDeleteMessage(messageId, receiver)
     if(result.deletedCount === 0) throw new AppError('Message Not Found', 404)
     return result
 }
 
-export async function softDeleteMessage(msgId, receiver){
-    const result = await messageRepo.softDeleteMessage(msgId, receiver)
+export async function softDeleteMessage(messageId, receiver){
+    const result = await messageRepo.softDeleteMessage(messageId, receiver)
     if(!result) throw new AppError('Message Not Found', 404)
     return result
 }

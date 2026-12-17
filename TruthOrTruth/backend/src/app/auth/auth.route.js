@@ -6,6 +6,7 @@ import {
     googleLoginLimiter,
     loginLimiter,
     otpLimiter,
+    refreshLimiter,
     registerLimiter,
     resetPasswordLimiter,
     verifyUserLimiter,
@@ -27,6 +28,10 @@ authRouter.post('/login/google', googleLoginLimiter, asyncHandler(authController
 authRouter.post('/otp', otpLimiter, asyncHandler(authController.sendOtp))
 
 authRouter.patch('/reset-password', resetPasswordLimiter, asyncHandler(authController.resetPassword))
+
+authRouter.post('/refresh', refreshLimiter, asyncHandler(authController.refresh))
+
+authRouter.post('/logout', asyncHandler(authController.logout))
 
 
 export default authRouter

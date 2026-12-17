@@ -3,12 +3,51 @@ import * as userRepo from '../user/user.repo.js'
 import * as authRepo from './auth.repo.js'
 import { getUserOrThrow, assertUserDoesNotExist } from '../user/user.helper.js'
 import { comparePassword, hashPassword } from '../../pkg/utils/hash.js'
-import { generateToken } from '../../lib/utils/token.js'
+import { generateRefreshToken, generateToken, hashToken } from '../../lib/utils/token.js'
 import { verifyGoogleToken } from '../../lib/utils/googleAuth.js'
 import { generateOtp } from '../../pkg/utils/crypto.js'
 import { logger } from '../../pkg/logger/logger.js'
 import { AppError } from '../../lib/error/AppError.js'
 import { cacheProvider } from '../../lib/cache/init.js'
+import { toSeconds } from '../../pkg/utils/time.js'
+
+const REFRESH_TTL_SECONDS = toSeconds.days(7)
+
+//gathered all tokens in one function
+async function issueAuthTokens(user) {
+
+    const accessToken = generateToken({ id: user._id, name: user.name, email: user.email })
+    const refreshToken = generateRefreshToken()
+    const tokenHash = hashToken(refreshToken)
+
+    logger.info('tokens', { accessToken, refreshToken, tokenHash })
+
+    //to set userId in cache
+    const userId = user._id.toString()
+
+    //the key is the hashed token and the value is the userId
+    await cacheProvider.set(`refresh:${tokenHash}`, userId, REFRESH_TTL_SECONDS)
+
+    //using a set to include all refresh tokens for a userId --> log out/invalidate sessions from all device  
+    await cacheProvider.client.sadd(`user_refresh:${userId}`, tokenHash)
+    await cacheProvider.expire(`user_refresh:${userId}`, REFRESH_TTL_SECONDS)
+
+    return { accessToken, refreshToken }
+}
+
+async function revokeAllUserRefreshTokens(userId) {
+    const setKey = `user_refresh:${userId}`
+    const hashes = await cacheProvider.client.smembers(setKey)
+
+    if (hashes.length > 0) {
+
+        for (const h of hashes) {
+            await cacheProvider.del(`refresh:${h}`)
+        }
+    }
+
+    await cacheProvider.del(setKey)
+}
 
 export function checkHealth() {
     const dbConnected = authRepo.checkHealth()
@@ -82,6 +121,8 @@ export async function login(email, password) {
     //check that user Exists AND throw if it does not
     const user = await getUserOrThrow({ email })
 
+    if (!user.password) throw new AppError('Please log in with your OAuth provider', 403)
+
     //compare password hash
     const match = await comparePassword(password, user.password)
     //throw error if password is invalid
@@ -90,8 +131,8 @@ export async function login(email, password) {
     //throw if user email is not verified 
     if (!user.isVerified) throw new AppError('user is not verified', 403)
 
-    //create token
-    return generateToken({ id: user._id, name: user.name, email: user.email })
+    //create tokens
+    return issueAuthTokens(user)
 
 }
 
@@ -120,10 +161,15 @@ export async function resetPassword(email, newPassword, otpCode) {
     // hash password
     const hashedNewPassword = await hashPassword(newPassword)
     // reset password
-    await userRepo.updateUserByEmail(email, { password: hashedNewPassword })
+    const updatedUser = await userRepo.updateUserByEmail(email, { password: hashedNewPassword })
 
     //delete otp
     await authRepo.deleteOtp(email)
+
+    //revoke active refresh tokens --> logout from all sessions
+    if (updatedUser) {
+        await revokeAllUserRefreshTokens(updatedUser._id.toString())
+    }
 }
 
 export async function loginWithGoogle(idToken) {
@@ -131,16 +177,11 @@ export async function loginWithGoogle(idToken) {
     const payload = await verifyGoogleToken(idToken)
     logger.info('google Token payload : ', payload);
 
-    // if user exists return the token
+    // if user exists return the tokens
     const user = await userRepo.findUserByEmail(payload.email)
-
-
     if (user) {
-        const token = generateToken({
-            id: user._id,
-            email: user.email
-        })
-        return { token: token, statusCode: 200 }
+        const tokens = await issueAuthTokens(user)
+        return { ...tokens, statusCode: 200 }
     }
     //if not, create user
     const newUser = await userRepo.createUser({
@@ -150,8 +191,35 @@ export async function loginWithGoogle(idToken) {
         isVerified: true
     })
 
-    //generate token
-    const token = generateToken({ id: newUser._id, email: newUser.email })
-    return { token: token, statusCode: 201 }
+    //generate tokens
+    const tokens = await issueAuthTokens(newUser)
+    return { ...tokens, statusCode: 201 }
 
+}
+
+export async function refreshTokens(rawRefreshToken) {
+    if (!rawRefreshToken) throw new AppError('missing refresh token', 401)
+
+    const tokenHash = hashToken(rawRefreshToken)
+    const userId = await cacheProvider.get(`refresh:${tokenHash}`)
+    if (!userId) throw new AppError('invalid or expired refresh token', 401)
+
+    const user = await getUserOrThrow({ id: userId })
+
+    //rotating --> delete old refresh token before issuing new pair
+    await cacheProvider.del(`refresh:${tokenHash}`)
+    await cacheProvider.client.srem(`user_refresh:${userId}`, tokenHash)
+
+    return issueAuthTokens(user)
+}
+
+export async function logout(rawRefreshToken) {
+    if (!rawRefreshToken) return
+    const tokenHash = hashToken(rawRefreshToken)
+    const userId = await cacheProvider.get(`refresh:${tokenHash}`)
+    await cacheProvider.del(`refresh:${tokenHash}`)
+    if (userId) {
+        // only from this session
+        await cacheProvider.client.srem(`user_refresh:${userId}`, tokenHash)
+    }
 }

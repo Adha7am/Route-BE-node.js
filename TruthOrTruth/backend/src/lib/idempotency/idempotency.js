@@ -5,7 +5,14 @@ export function idempotency (ttl = 3600) {
     return async (req, res, next) => {
 
         const idempotency = req.headers['idempotency-key']
-        let key = `${req.method} : ${req.originalUrl} : ${idempotency}`;
+        // call next() if idempotency-key is missing instead of caching under "undefined"
+        if(!idempotency) {
+            logger.info('missing header : idempotency-key')
+            next()
+        }
+
+        //generaet key to cache in redis
+        let key = ` ${req.user?.id} : ${req.method} : ${req.originalUrl} : ${idempotency}`;
         //check for cached
         const cached = await cacheProvider.get(key).catch((err) => logger.error("cache read failed", err))
 

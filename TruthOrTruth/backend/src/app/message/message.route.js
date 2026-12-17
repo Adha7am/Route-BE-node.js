@@ -11,9 +11,9 @@ messageRouter.post('/', sendMessageLimiter, asyncHandler(authGuard), asyncHandle
 
 messageRouter.get('/', asyncHandler(authGuard), asyncHandler(messageController.getMessagesByReceiver))
 
-messageRouter.delete('/', asyncHandler(authGuard), asyncHandler(messageController.hardDeleteMessage))
+messageRouter.delete('/:messageId', asyncHandler(authGuard), asyncHandler(messageController.hardDeleteMessage))
 
-messageRouter.patch('/soft', asyncHandler(authGuard), asyncHandler(messageController.softDeleteMessage))
+messageRouter.patch('/:messageId/soft', asyncHandler(authGuard), asyncHandler(messageController.softDeleteMessage))
 
 
 export default messageRouter

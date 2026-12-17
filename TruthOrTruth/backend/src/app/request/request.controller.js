@@ -40,7 +40,7 @@ export async function getRequests(req, res, next) {
 
     res.status(200).json({
         success: true,
-        message: 'retrieved Incoming requests successfully',
+        message: type === 'in' ? 'retrieved incoming requests successfully' : 'retrieved outgoing requests successfully',
         data: requests
     })
 }

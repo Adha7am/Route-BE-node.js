@@ -1,8 +1,11 @@
+import { validateBody } from '../../pkg/validation/validation.js'
+import { getAllUsersQueryDTO } from './user.dto.js'
 import * as userService from './user.service.js'
 
 export async function getAllUsers(req, res, next) {
 
-    const users = await userService.getAllUsers()
+    const pagination = validateBody(getAllUsersQueryDTO, req.query)
+    const users = await userService.getAllUsers(pagination)
     return res.json({
         success: true,
         data: users
@@ -18,9 +21,7 @@ export async function updateProfilePic(req, res, next) {
     return res.json({
         message : 'pfp updated successfully',
         success : true,
-        //sanitize this return on production 
-        data : req.file,
-        user 
+        data : user
     })
 
 }
