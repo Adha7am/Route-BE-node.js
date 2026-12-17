@@ -12,6 +12,7 @@ export const verifyUserLimiter = generateLimiter({
 
 export const loginLimiter = generateLimiter({
     limit: 10,
+    skipSuccessfulRequests: true,
 })
 
 export const googleLoginLimiter = generateLimiter({
