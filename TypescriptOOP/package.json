@@ -1,0 +1,17 @@
+{
+  "devDependencies": {
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "concurrently  \"tsc -w\" \"node --watch .\"",
+    "dev2": "tsx --watch ./src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "mermaid": "^13.0.0"
+  }
+}
