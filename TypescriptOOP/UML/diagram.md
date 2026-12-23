@@ -1,8 +1,5 @@
 ```mermaid
 
----
-title: TypeScript OOP Diagram
----
 classDiagram
     class User{
     - NoteBook [ ] noteBooks
